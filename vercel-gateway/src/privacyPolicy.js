@@ -110,6 +110,19 @@ const PLATFORM_CONFIGS = {
     disclaimer: "X Saver is an independent third-party utility and is NOT affiliated with, authorized, maintained, sponsored, or endorsed by X Corp. or Twitter, Inc. All product names, logos, brands, and registered trademarks belong to their respective owners.",
     copyrightNotice: "Users must respect intellectual property rights and only download publicly available media with proper authorization or fair use rights. Downloaded media must strictly be used for personal, offline, non-commercial viewing. We do not support or condone copyright infringement.",
   },
+  tiktok: {
+    appName: "TikTok Video Downloader",
+    shortName: "TikTok Downloader",
+    packageName: "com.anihub.pinterestdownloader",
+    developerName: "Swadeshi App Studio",
+    platformName: "TikTok",
+    officialDomain: "tiktok.com",
+    contentType: "short-form videos, audio tracks, and media posts",
+    themeColor: "#FE2C55",
+    icon: "🎵",
+    disclaimer: "TikTok Video Downloader is an independent third-party tool and is NOT affiliated with, sponsored, authorized, or endorsed by TikTok, ByteDance Ltd., or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
+    copyrightNotice: "Users must respect content creators' intellectual property rights. Only download publicly available videos and media for personal, offline, non-commercial use with proper authorization or fair use rights. We strictly discourage and do not condone copyright infringement.",
+  },
   default: {
     appName: "Universal Video Downloader",
     shortName: "Video Downloader",
@@ -156,6 +169,16 @@ function getPlatformConfig(slug) {
     key === "comxsavertwittervideodownloader"
   ) {
     return PLATFORM_CONFIGS.xsaver;
+  }
+  if (
+    key === "tiktok" ||
+    key === "tiktokdownloader" ||
+    key === "tiktokvideodownloader" ||
+    key === "tt" ||
+    key === "ttdl" ||
+    key === "tiktoksaver"
+  ) {
+    return PLATFORM_CONFIGS.tiktok;
   }
   return PLATFORM_CONFIGS[key] || {
     ...PLATFORM_CONFIGS.default,
