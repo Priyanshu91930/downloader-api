@@ -30,7 +30,8 @@
     "express": "^4.19.2",
     "express-rate-limit": "^7.4.0",
     "instagram-url-direct": "^2.0.7",
-    "snapsave-media-downloader": "^2.5.1"
+    "snapsave-media-downloader": "^2.5.1",
+    "youtubei.js": "^18.3.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"

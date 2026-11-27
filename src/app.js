@@ -60,7 +60,7 @@ app.get(
     "/privacy-policy",
     "/privacy/:platform",
     "/privacy-policy/:platform",
-    "/:platform(twitch|kick|instagram|threads|pinterest|gps-map-camera|gpsmapcamera|gps|qr-scanner|qrscanner|qr)",
+    "/:platform(twitch|kick|instagram|threads|pinterest|gps-map-camera|gpsmapcamera|gps|qr-scanner|qrscanner|qr|x-saver|xsaver|x|twitter|x-saver-download-twitter-video)",
   ],
   (req, res) => {
     const slug = req.params.platform || req.query.platform || "twitch";

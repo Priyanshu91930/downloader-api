@@ -23,7 +23,7 @@ app.get(["/app-ads.txt", "/ads.txt"], (req, res) => {
 
 // 0. Privacy Policy Routes (Google Play Store Compliant)
 // Matches /twitch, /kick, /instagram, /threads, /pinterest, or /privacy/:platform, /privacy-policy/:platform
-const KNOWN_PLATFORM_SLUGS = ["twitch", "kick", "instagram", "threads", "pinterest", "privacy", "policy"];
+const KNOWN_PLATFORM_SLUGS = ["twitch", "kick", "instagram", "threads", "pinterest", "gps-map-camera", "qr-scanner", "x-saver", "x", "twitter", "privacy", "policy"];
 
 app.get(
   [
@@ -31,7 +31,7 @@ app.get(
     "/privacy-policy",
     "/privacy/:platform",
     "/privacy-policy/:platform",
-    "/:platform(twitch|kick|instagram|threads|pinterest|gps-map-camera|gpsmapcamera|gps|qr-scanner|qrscanner|qr)",
+    "/:platform(twitch|kick|instagram|threads|pinterest|gps-map-camera|gpsmapcamera|gps|qr-scanner|qrscanner|qr|x-saver|xsaver|x|twitter|x-saver-download-twitter-video)",
   ],
   (req, res) => {
     const slug = req.params.platform || req.query.platform || "twitch";
@@ -59,6 +59,7 @@ app.get("/", (req, res) => {
         instagram: "/instagram or /privacy/instagram",
         threads: "/threads or /privacy/threads",
         pinterest: "/pinterest or /privacy/pinterest",
+        xsaver: "/x-saver or /privacy-policy/x-saver",
       },
     },
     supported_platforms: Object.keys(PLATFORMS),

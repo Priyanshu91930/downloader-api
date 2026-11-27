@@ -97,6 +97,19 @@ const PLATFORM_CONFIGS = {
     disclaimer: "QR & Barcode Scanner is an independent utility application developed by Swadeshi App Studio. All scanning, barcode recognition, and code generation occur 100% locally on your device.",
     copyrightNotice: "All scanned records, history, and generated QR codes belong exclusively to the user. We do not claim ownership of, monitor, or access your scanned content or generated codes.",
   },
+  xsaver: {
+    appName: "X Saver:Download Twitter Video",
+    shortName: "X Saver",
+    packageName: "com.xsaver.twittervideodownloader",
+    developerName: "Swadeshi App Studio",
+    platformName: "X (formerly Twitter)",
+    officialDomain: "x.com / twitter.com",
+    contentType: "public videos, GIFs, and media posts",
+    themeColor: "#1D9BF0",
+    icon: "𝕏",
+    disclaimer: "X Saver is an independent third-party utility and is NOT affiliated with, authorized, maintained, sponsored, or endorsed by X Corp. or Twitter, Inc. All product names, logos, brands, and registered trademarks belong to their respective owners.",
+    copyrightNotice: "Users must respect intellectual property rights and only download publicly available media with proper authorization or fair use rights. Downloaded media must strictly be used for personal, offline, non-commercial viewing. We do not support or condone copyright infringement.",
+  },
   default: {
     appName: "Universal Video Downloader",
     shortName: "Video Downloader",
@@ -130,6 +143,19 @@ function getPlatformConfig(slug) {
     key === "comqrscannerbarcodereaderapp"
   ) {
     return PLATFORM_CONFIGS.qrscanner;
+  }
+  if (
+    key === "x" ||
+    key === "twitter" ||
+    key === "xsaver" ||
+    key === "xsaverdownloadtwittervideo" ||
+    key === "xvideo" ||
+    key === "xvideodownloader" ||
+    key === "twitterdownloader" ||
+    key === "twittersaver" ||
+    key === "comxsavertwittervideodownloader"
+  ) {
+    return PLATFORM_CONFIGS.xsaver;
   }
   return PLATFORM_CONFIGS[key] || {
     ...PLATFORM_CONFIGS.default,
@@ -538,6 +564,11 @@ function renderPrivacyPolicyHtml(slug, query = {}) {
     <div class="permission-item">
       <code>FOREGROUND_SERVICE &amp; POST_NOTIFICATIONS</code>
       <p style="margin-top:6px; margin-bottom:0;">Required on Android 13+ to display ongoing download progress in your system notification tray and ensure downloads complete reliably in the background.</p>
+    </div>
+
+    <div class="permission-item">
+      <code>RECEIVE_BOOT_COMPLETED</code>
+      <p style="margin-top:6px; margin-bottom:0;">Allows the app to clean up pending background download tasks or notify you of completed video downloads following a device restart, with zero access to your personal information.</p>
     </div>
 
     <h2>4. Intellectual Property & Fair Use Policy</h2>
