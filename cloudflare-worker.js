@@ -70,6 +70,8 @@ export default {
           directResult = await scrapeInstagramDirectly(inputUrl);
         } else if (platform === 'pinterest' || /(pinterest\.[a-z.]+|pin\.it)/i.test(inputUrl)) {
           directResult = await scrapePinterestDirectly(inputUrl);
+        } else if (platform === 'tiktok' || /(tiktok\.com|douyin\.com)/i.test(inputUrl)) {
+          directResult = await scrapeTikTokDirectly(inputUrl);
         }
 
         if (directResult && (directResult.url || directResult.video || (directResult.media && directResult.media.length > 0))) {
@@ -183,6 +185,7 @@ export default {
       <p>Instagram: <br><code id="ep-ig">/api/download/instagram?url=...</code></p>
       <p>Threads: <br><code id="ep-th">/api/download/threads?url=...</code></p>
       <p>Pinterest: <br><code id="ep-pin">/api/download/pinterest?url=...</code></p>
+      <p>TikTok: <br><code id="ep-tt">/api/download/tiktok?url=...</code></p>
     </div>
   </div>
 
@@ -192,6 +195,7 @@ export default {
     document.getElementById('ep-ig').textContent = origin + '/api/download/instagram?url=YOUR_INSTAGRAM_URL';
     document.getElementById('ep-th').textContent = origin + '/api/download/threads?url=YOUR_THREADS_URL';
     document.getElementById('ep-pin').textContent = origin + '/api/download/pinterest?url=YOUR_PINTEREST_URL';
+    document.getElementById('ep-tt').textContent = origin + '/api/download/tiktok?url=YOUR_TIKTOK_URL';
 
     const input = document.getElementById('linkInput');
     const btn = document.getElementById('fetchBtn');
@@ -500,5 +504,90 @@ async function scrapePinterestDirectly(inputUrl) {
   } catch (_) {
     return null;
   }
+}
+
+/** Direct TikTok Scraper (TikWM + TikMate Fallback) **/
+async function scrapeTikTokDirectly(inputUrl) {
+  let cleanUrl = String(inputUrl || '').trim();
+  if (!cleanUrl) return null;
+  if (!/^https?:\/\//i.test(cleanUrl)) cleanUrl = `https://${cleanUrl}`;
+
+  // Engine 1: TikWM Direct API
+  try {
+    const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(cleanUrl)}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'application/json',
+      },
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.code === 0 && json.data) {
+        const d = json.data;
+        const media = [];
+
+        if (d.hdplay && typeof d.hdplay === 'string') {
+          media.push({ label: 'HD Video (No Watermark)', quality: 'HD Video (No Watermark)', type: 'video', url: d.hdplay });
+        }
+        if (d.play && typeof d.play === 'string') {
+          media.push({ label: d.hdplay ? 'Video (Standard)' : 'Video (No Watermark)', quality: d.hdplay ? 'Video (Standard)' : 'Video (No Watermark)', type: 'video', url: d.play });
+        }
+        if (d.music && typeof d.music === 'string') {
+          media.push({ label: 'Audio (MP3 Track)', quality: 'Audio (MP3 Track)', type: 'audio', url: d.music });
+        }
+        if (Array.isArray(d.images)) {
+          d.images.forEach((img, i) => {
+            if (typeof img === 'string' && img.startsWith('http')) {
+              media.push({ label: `Photo ${i + 1}`, quality: `Photo ${i + 1}`, type: 'image', url: img });
+            }
+          });
+        }
+
+        if (media.length > 0) {
+          const videoUrl = d.hdplay || d.play || null;
+          return {
+            title: d.title || 'TikTok Video',
+            thumbnail: d.cover || d.origin_cover || (media[0] ? media[0].url : null),
+            author: d.author?.nickname || d.author?.unique_id || 'TikTok Creator',
+            url: videoUrl || media[0].url,
+            type: videoUrl ? 'video' : 'image',
+            video: videoUrl,
+            media,
+          };
+        }
+      }
+    }
+  } catch (_) {}
+
+  // Engine 2: TikMate API Fallback
+  try {
+    const res = await fetch('https://api.tikmate.app/api/lookup', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      },
+      body: `url=${encodeURIComponent(cleanUrl)}`,
+    });
+
+    if (res.ok) {
+      const d = await res.json();
+      if (d && d.token && d.id) {
+        const downloadUrl = `https://tikmate.app/download/${d.token}/${d.id}.mp4`;
+        return {
+          title: d.desc || 'TikTok Video',
+          thumbnail: d.cover || null,
+          author: d.author_name || d.author_id || 'TikTok Creator',
+          url: downloadUrl,
+          type: 'video',
+          video: downloadUrl,
+          media: [{ label: 'Video (No Watermark)', quality: 'Video (No Watermark)', type: 'video', url: downloadUrl }],
+        };
+      }
+    }
+  } catch (_) {}
+
+  return null;
 }
 

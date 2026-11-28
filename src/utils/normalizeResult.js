@@ -192,14 +192,68 @@ function facebook(raw) {
   return { kind: "media", title: null, thumbnail: null, author: null, media };
 }
 
-// --- tiktok: {title, thumbnail, video: [url], audio: [url]} ---
+// --- tiktok: handles direct scraper or btch-downloader responses ---
 function tiktok(raw) {
+  if (!raw) return null;
+  if (raw.normalized && raw.normalized.kind === "media" && Array.isArray(raw.normalized.media) && raw.normalized.media.length > 0) {
+    return raw.normalized;
+  }
+
+  const inner = raw.result && typeof raw.result === "object" ? raw.result : null;
+  const target = inner ? { ...inner, ...raw } : raw;
   const media = [];
-  const videos = Array.isArray(raw.video) ? raw.video.filter(isUrl) : [];
-  const audios = Array.isArray(raw.audio) ? raw.audio.filter(isUrl) : [];
-  videos.forEach((url, i) => media.push({ label: videos.length > 1 ? `Video ${i + 1}` : "Video (no watermark)", type: "video", url }));
-  audios.forEach((url, i) => media.push({ label: audios.length > 1 ? `Audio ${i + 1}` : "Audio (MP3)", type: "audio", url }));
-  return { kind: "media", title: raw.title || null, thumbnail: raw.thumbnail || null, author: null, media };
+
+  const rawMediaList = Array.isArray(target.media)
+    ? target.media
+    : Array.isArray(inner && inner.media)
+    ? inner.media
+    : Array.isArray(raw.media)
+    ? raw.media
+    : [];
+
+  for (const m of rawMediaList) {
+    if (m && isUrl(m.url) && !media.some((x) => x.url === m.url)) {
+      media.push({
+        label: m.label || m.quality || "Media",
+        type: m.type || guessMediaType(m),
+        url: m.url,
+      });
+    }
+  }
+
+  const videos = Array.isArray(target.video) ? target.video.filter(isUrl) : isUrl(target.video) ? [target.video] : [];
+  const audios = Array.isArray(target.audio) ? target.audio.filter(isUrl) : isUrl(target.audio) ? [target.audio] : [];
+
+  videos.forEach((url, i) => {
+    if (!media.some((x) => x.url === url)) {
+      media.push({ label: videos.length > 1 ? `Video ${i + 1}` : "Video (No Watermark)", type: "video", url });
+    }
+  });
+
+  audios.forEach((url, i) => {
+    if (!media.some((x) => x.url === url)) {
+      media.push({ label: audios.length > 1 ? `Audio ${i + 1}` : "Audio (MP3)", type: "audio", url });
+    }
+  });
+
+  if (Array.isArray(target.images)) {
+    target.images.forEach((img, i) => {
+      const u = typeof img === "string" ? img : img && img.url;
+      if (isUrl(u) && !media.some((x) => x.url === u)) {
+        media.push({ label: `Photo ${i + 1}`, type: "image", url: u });
+      }
+    });
+  }
+
+  if (!media.length) return null;
+
+  return {
+    kind: "media",
+    title: target.title || raw.title || null,
+    thumbnail: target.thumbnail || raw.thumbnail || target.cover || raw.cover || (media[0] ? media[0].url : null),
+    author: target.author || raw.author || null,
+    media,
+  };
 }
 
 // --- twitter: {title, url: [{hd: "..."}, {sd: "..."}]} ---
