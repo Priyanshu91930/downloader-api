@@ -53,6 +53,12 @@ const PLATFORMS = {
   snackvideo: { fn: "snackvideo", queryType: "url", example: "https://s.snackvideo.com/p/xxxxxxxx" },
   cocofun: { fn: "cocofun", queryType: "url", example: "https://www.icocofun.com/share/post/xxxxxxxxxxx" },
   threads: { fn: "threads", queryType: "url", example: "https://www.threads.com/@user/post/xxxxxxxxxxx" },
+  snapchat: {
+    fn: "snapchat",
+    queryType: "url",
+    example: "https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYbWR1YWpsaW1iAZd7jF_2AZd7jF9NAAAAAA",
+    note: "Supports Snapchat Spotlight, stories, and public shares",
+  },
   kuaishou: { fn: "kuaishou", queryType: "url", example: "https://v.kuaishou.com/xxxxxxx" },
 };
 

@@ -256,6 +256,54 @@ function tiktok(raw) {
   };
 }
 
+
+// --- snapchat: handles direct scraper or custom responses ---
+function snapchat(raw) {
+  if (!raw) return null;
+  if (raw.normalized && raw.normalized.kind === "media" && Array.isArray(raw.normalized.media) && raw.normalized.media.length > 0) {
+    return raw.normalized;
+  }
+
+  const inner = raw.result && typeof raw.result === "object" ? raw.result : null;
+  const target = inner ? { ...inner, ...raw } : raw;
+  const media = [];
+
+  const rawMediaList = Array.isArray(target.media)
+    ? target.media
+    : Array.isArray(inner && inner.media)
+    ? inner.media
+    : Array.isArray(raw.media)
+    ? raw.media
+    : [];
+
+  for (const m of rawMediaList) {
+    if (m && isUrl(m.url) && !media.some((x) => x.url === m.url)) {
+      media.push({
+        label: m.label || m.quality || "HD Video",
+        type: m.type || guessMediaType(m),
+        url: m.url,
+      });
+    }
+  }
+
+  const videos = Array.isArray(target.video) ? target.video.filter(isUrl) : isUrl(target.video) ? [target.video] : [];
+  videos.forEach((url, i) => {
+    if (!media.some((x) => x.url === url)) {
+      media.push({ label: videos.length > 1 ? ("Video " + (i + 1)) : "HD Video", type: "video", url });
+    }
+  });
+
+  if (!media.length) return null;
+
+  return {
+    kind: "media",
+    title: target.title || raw.title || "Snapchat Spotlight",
+    thumbnail: target.thumbnail || raw.thumbnail || target.cover || raw.cover || (media[0] ? media[0].url : null),
+    author: target.author || raw.author || null,
+    media,
+  };
+}
+
 // --- twitter: {title, url: [{hd: "..."}, {sd: "..."}]} ---
 function twitter(raw) {
   const media = [];
@@ -451,6 +499,7 @@ const HANDLERS = {
   soundcloud,
   pinterest,
   threads,
+  snapchat,
 };
 
 /**

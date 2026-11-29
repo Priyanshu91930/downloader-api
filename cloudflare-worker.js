@@ -52,7 +52,7 @@ export default {
     if (url.pathname === '/api/platforms') {
       return new Response(JSON.stringify({
         status: true,
-        platforms: ['youtube', 'instagram', 'threads', 'pinterest', 'tiktok', 'facebook', 'twitter'],
+        platforms: ['youtube', 'instagram', 'threads', 'pinterest', 'tiktok', 'snapchat', 'facebook', 'twitter'],
       }), {
         status: 200,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
@@ -92,6 +92,8 @@ export default {
           directResult = await scrapePinterestDirectly(inputUrl);
         } else if (platform === 'tiktok' || /(tiktok\.com|douyin\.com)/i.test(inputUrl)) {
           directResult = await scrapeTikTokDirectly(inputUrl);
+        } else if (platform === 'snapchat' || /(snapchat\.com|story\.snapchat\.com)/i.test(inputUrl)) {
+          directResult = await scrapeSnapchatDirectly(inputUrl);
         }
 
         if (directResult && (directResult.url || directResult.video || (directResult.media && directResult.media.length > 0))) {
@@ -206,6 +208,7 @@ export default {
       <p>Threads: <br><code id="ep-th">/api/download/threads?url=...</code></p>
       <p>Pinterest: <br><code id="ep-pin">/api/download/pinterest?url=...</code></p>
       <p>TikTok: <br><code id="ep-tt">/api/download/tiktok?url=...</code></p>
+      <p>Snapchat: <br><code id="ep-sc">/api/download/snapchat?url=...</code></p>
     </div>
   </div>
 
@@ -216,6 +219,7 @@ export default {
     document.getElementById('ep-th').textContent = origin + '/api/download/threads?url=YOUR_THREADS_URL';
     document.getElementById('ep-pin').textContent = origin + '/api/download/pinterest?url=YOUR_PINTEREST_URL';
     document.getElementById('ep-tt').textContent = origin + '/api/download/tiktok?url=YOUR_TIKTOK_URL';
+    document.getElementById('ep-sc').textContent = origin + '/api/download/snapchat?url=YOUR_SNAPCHAT_URL';
 
     const input = document.getElementById('linkInput');
     const btn = document.getElementById('fetchBtn');
@@ -228,6 +232,7 @@ export default {
       if (/threads\.(com|net)/i.test(val)) return 'threads';
       if (/(pinterest\.[a-z.]+|pin\.it)/i.test(val)) return 'pinterest';
       if (/tiktok\.com/i.test(val)) return 'tiktok';
+      if (/snapchat\.com/i.test(val)) return 'snapchat';
       return 'instagram';
     }
 
@@ -611,3 +616,113 @@ async function scrapeTikTokDirectly(inputUrl) {
   return null;
 }
 
+
+
+/** Direct Snapchat Scraper (Spotlight & Story Feed Extraction) **/
+async function scrapeSnapchatDirectly(inputUrl) {
+  let cleanUrl = String(inputUrl || '').trim();
+  if (!cleanUrl) return null;
+  if (!/^https?:\/\//i.test(cleanUrl)) cleanUrl = 'https://' + cleanUrl;
+
+  try {
+    const res = await fetch(cleanUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+      redirect: 'follow',
+    });
+
+    if (!res.ok) return null;
+    const finalUrl = res.url || cleanUrl;
+    const rawHtml = await res.text();
+    const html = rawHtml.replace(/\\"/g, '"').replace(/\\u0026/g, '&').replace(/\\\//g, '/');
+
+    const spotlightObjects = [];
+    const videoMatches = [...html.matchAll(/"videoPreviewUrl"\s*:\s*"([^"]+)"/g)];
+
+    for (const match of videoMatches) {
+      const videoUrl = match[1];
+      const matchIdx = match.index;
+      const scopeStart = Math.max(0, matchIdx - 1200);
+      const scopeEnd = Math.min(html.length, matchIdx + 800);
+      const scope = html.slice(scopeStart, scopeEnd);
+
+      const thumbMatch = scope.match(/"thumbnailUrl"\s*:\s*"([^"]+)"/);
+      const titleMatch = scope.match(/"title"\s*:\s*"([^"]+)"/);
+      const creatorMatch = scope.match(/"creatorName"\s*:\s*"([^"]+)"/);
+      const hrefMatch = scope.match(/"href"\s*:\s*"([^"]+)"/);
+
+      spotlightObjects.push({
+        videoUrl,
+        thumbnailUrl: thumbMatch ? thumbMatch[1] : null,
+        title: titleMatch ? titleMatch[1] : null,
+        creatorName: creatorMatch ? creatorMatch[1] : null,
+        href: hrefMatch ? hrefMatch[1] : null,
+      });
+    }
+
+    let targetItem = null;
+    const idMatch = finalUrl.match(/spotlight\/([A-Za-z0-9_-]+)/i);
+    const targetId = idMatch ? idMatch[1] : null;
+
+    if (targetId && spotlightObjects.length > 0) {
+      targetItem = spotlightObjects.find(item => item.href && item.href.includes(targetId)) || spotlightObjects[0];
+    } else if (spotlightObjects.length > 0) {
+      targetItem = spotlightObjects[0];
+    }
+
+    if (targetItem && targetItem.videoUrl) {
+      const title = targetItem.title || 'Snapchat Spotlight';
+      const thumbnail = targetItem.thumbnailUrl || null;
+      let author = targetItem.creatorName;
+      if (!author && targetItem.href) {
+        const seg = targetItem.href.split('/')[1];
+        if (seg) author = seg.replace(/^@/, '');
+      }
+      if (!author) author = 'Snapchat Creator';
+
+      return {
+        title,
+        thumbnail,
+        author,
+        url: targetItem.videoUrl,
+        type: 'video',
+        video: targetItem.videoUrl,
+        media: [
+          {
+            quality: 'HD Video',
+            label: 'HD Video (MP4)',
+            type: 'video',
+            url: targetItem.videoUrl,
+          }
+        ],
+      };
+    }
+
+    // Fallback: OpenGraph tags
+    const ogVideo = html.match(/<meta[^>]*property=["']og:video(?::secure_url)?["'][^>]*content=["']([^"']+)["']/i) ||
+                    html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:video(?::secure_url)?["']/i);
+    const ogImage = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i) ||
+                    html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
+    const ogTitle = html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i) ||
+                    html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:title["']/i);
+
+    if (ogVideo && ogVideo[1]) {
+      const videoUrl = ogVideo[1];
+      return {
+        title: ogTitle ? ogTitle[1] : 'Snapchat Media',
+        thumbnail: ogImage ? ogImage[1] : null,
+        url: videoUrl,
+        type: 'video',
+        video: videoUrl,
+        media: [{ quality: 'HD Video', label: 'HD Video', type: 'video', url: videoUrl }],
+      };
+    }
+
+    return null;
+  } catch (_) {
+    return null;
+  }
+}

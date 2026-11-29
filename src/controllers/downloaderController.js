@@ -9,6 +9,7 @@ const { isTwitchUrl, scrapeTwitchDirectly } = require("../services/twitchService
 const { isKickUrl, scrapeKickDirectly } = require("../services/kickService");
 const { isYouTubeUrl, scrapeYouTubeDirectly } = require("../services/youtubeService");
 const { isTikTokUrl, scrapeTikTokDirectly } = require("../services/tiktokService");
+const { isSnapchatUrl, expandSnapchatUrl, scrapeSnapchatDirectly } = require("../services/snapchatService");
 
 // Applies to platforms with `supportsLimit: true` (youtube-search, pinterest
 // search) — these can return dozens of hits per query, most of which nobody
@@ -40,7 +41,8 @@ function parseLimit(rawLimit) {
 (function logAvailableDownloaders() {
   try {
     const available = Object.keys(btch).filter((k) => typeof btch[k] === "function");
-    const expected = Object.values(PLATFORMS).map((p) => p.fn);
+    const directKeys = new Set(["twitch", "kick", "youtube", "tiktok", "snapchat"]);
+    const expected = Object.entries(PLATFORMS).filter(([k]) => !directKeys.has(k)).map(([, p]) => p.fn);
     const missing = expected.filter((fn) => !available.includes(fn));
     if (missing.length) {
       console.warn("btch-downloader: missing expected functions:", missing);
@@ -59,7 +61,7 @@ function parseLimit(rawLimit) {
  */
 function listPlatforms(req, res) {
   const platforms = Object.entries(PLATFORMS)
-    .filter(([key, cfg]) => key === "twitch" || key === "kick" || key === "youtube" || key === "tiktok" || typeof btch[cfg.fn] === "function")
+    .filter(([key, cfg]) => key === "twitch" || key === "kick" || key === "youtube" || key === "tiktok" || key === "snapchat" || typeof btch[cfg.fn] === "function")
     .map(([key, value]) => ({
       key,
       queryType: value.queryType,
@@ -454,6 +456,14 @@ async function buildCandidates(platform, rawQuery, normalizedQuery) {
     }
   }
 
+
+  if (platform === "snapchat" || ((platform === "aio" || platform === "snapchat") && isSnapchatUrl(rawQuery))) {
+    const expanded = await expandSnapchatUrl(rawQuery);
+    const cleanExpanded = expanded.split("?")[0];
+    const list = [cleanExpanded, expanded, rawQuery];
+    return [...new Set(list.filter(Boolean))];
+  }
+
   return [normalizedQuery];
 }
 
@@ -482,7 +492,7 @@ async function download(req, res) {
   const rawQuery = requireInputForQueryType(input, config.queryType, paramName);
 
   const fn = btch[config.fn];
-  if (platform !== "twitch" && platform !== "kick" && platform !== "youtube" && platform !== "tiktok" && typeof fn !== "function") {
+  if (platform !== "twitch" && platform !== "kick" && platform !== "youtube" && platform !== "tiktok" && platform !== "snapchat" && typeof fn !== "function") {
     // Provide a clearer message including available functions for debugging.
     const available = Object.keys(btch).filter((k) => typeof btch[k] === "function");
     throw new ApiError(404, `Downloader function "${config.fn}" is not available in btch-downloader. Available: ${available.join(", ")}`);
@@ -573,7 +583,24 @@ async function download(req, res) {
       );
     }
 
-    if (platform !== "twitch" && platform !== "kick" && platform !== "youtube" && platform !== "tiktok" && !isTwitchUrl(candidate) && !isKickUrl(candidate) && !isYouTubeUrl(candidate) && !isTikTokUrl(candidate) && typeof fn === "function") {
+
+    if (platform === "snapchat" || ((platform === "aio" || platform === "snapchat") && isSnapchatUrl(candidate))) {
+      tasks.push(
+        withTimeout(
+          scrapeSnapchatDirectly(candidate),
+          candidateTimeoutMs,
+          "The Snapchat scraper took too long."
+        ).then((attempt) => {
+          if (attempt && (attempt.result || attempt.normalized)) {
+            const attemptNormalized = normalizeResult("snapchat", attempt);
+            if (attemptNormalized) return attempt;
+          }
+          throw new Error("No valid media found in Snapchat scrape.");
+        })
+      );
+    }
+
+    if (platform !== "twitch" && platform !== "kick" && platform !== "youtube" && platform !== "tiktok" && platform !== "snapchat" && !isSnapchatUrl(candidate) && !isTwitchUrl(candidate) && !isKickUrl(candidate) && !isYouTubeUrl(candidate) && !isTikTokUrl(candidate) && typeof fn === "function") {
       tasks.push(
         withTimeout(
           fn(candidate),
@@ -657,7 +684,7 @@ async function download(req, res) {
     truncateListResult(platform, data, appliedLimit);
   }
 
-  const normPlatform = (platform === "aio" && isPinterestUrl(rawQuery)) ? "pinterest" : (platform === "aio" && isTwitchUrl(rawQuery)) ? "twitch" : (platform === "aio" && isKickUrl(rawQuery)) ? "kick" : (platform === "aio" && isYouTubeUrl(rawQuery)) ? "youtube" : (platform === "aio" && isTikTokUrl(rawQuery)) ? "tiktok" : platform;
+  const normPlatform = (platform === "aio" && isPinterestUrl(rawQuery)) ? "pinterest" : (platform === "aio" && isTwitchUrl(rawQuery)) ? "twitch" : (platform === "aio" && isKickUrl(rawQuery)) ? "kick" : (platform === "aio" && isYouTubeUrl(rawQuery)) ? "youtube" : (platform === "aio" && isTikTokUrl(rawQuery)) ? "tiktok" : (platform === "aio" && isSnapchatUrl(rawQuery)) ? "snapchat" : platform;
 
   res.json({
     success: true,
