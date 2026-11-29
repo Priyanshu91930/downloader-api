@@ -20,6 +20,26 @@ export default {
       return new Response(null, { headers: corsHeaders });
     }
 
+    // 0. App-ads.txt & Privacy Policies proxy to Vercel origin
+    if (
+      url.pathname === '/app-ads.txt' ||
+      url.pathname.startsWith('/privacy') ||
+      url.pathname.startsWith('/privacy-policy') ||
+      url.pathname === '/tiktok-downloader' ||
+      url.pathname === '/tiktok' ||
+      url.pathname === '/x-saver' ||
+      url.pathname === '/pinterest' ||
+      url.pathname === '/threads' ||
+      url.pathname === '/instagram' ||
+      url.pathname === '/twitch' ||
+      url.pathname === '/kick'
+    ) {
+      return fetch(`${vercelOrigin.replace(/\/+$/, '')}${url.pathname}${url.search}`, {
+        method: request.method,
+        headers: request.headers,
+      });
+    }
+
     // 1. Health check endpoint
     if (url.pathname === '/health' || url.pathname === '/api/health') {
       return new Response(JSON.stringify({ status: true, worker: true }), {

@@ -113,7 +113,7 @@ const PLATFORM_CONFIGS = {
   tiktok: {
     appName: "TikTok Video Downloader",
     shortName: "TikTok Downloader",
-    packageName: "com.anihub.pinterestdownloader",
+    packageName: "com.anihub.tiktokdownloader",
     developerName: "Swadeshi App Studio",
     platformName: "TikTok",
     officialDomain: "tiktok.com",
@@ -176,7 +176,8 @@ function getPlatformConfig(slug) {
     key === "tiktokvideodownloader" ||
     key === "tt" ||
     key === "ttdl" ||
-    key === "tiktoksaver"
+    key === "tiktoksaver" ||
+    key === "comanihubtiktokdownloader"
   ) {
     return PLATFORM_CONFIGS.tiktok;
   }
