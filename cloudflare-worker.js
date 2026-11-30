@@ -32,7 +32,10 @@ export default {
       url.pathname === '/threads' ||
       url.pathname === '/instagram' ||
       url.pathname === '/twitch' ||
-      url.pathname === '/kick'
+      url.pathname === '/kick' ||
+      url.pathname === '/status-saver' ||
+      url.pathname === '/statussaver' ||
+      url.pathname === '/statusdownloader'
     ) {
       return fetch(`${vercelOrigin.replace(/\/+$/, '')}${url.pathname}${url.search}`, {
         method: request.method,

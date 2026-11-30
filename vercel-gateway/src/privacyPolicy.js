@@ -123,6 +123,20 @@ const PLATFORM_CONFIGS = {
     disclaimer: "TikTok Video Downloader is an independent third-party tool and is NOT affiliated with, sponsored, authorized, or endorsed by TikTok, ByteDance Ltd., or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
     copyrightNotice: "Users must respect content creators' intellectual property rights. Only download publicly available videos and media for personal, offline, non-commercial use with proper authorization or fair use rights. We strictly discourage and do not condone copyright infringement.",
   },
+  statussaver: {
+    type: "statussaver",
+    appName: "Status Saver - Video Download",
+    shortName: "Status Saver",
+    packageName: "com.wastatusdownloader.app",
+    developerName: "Swadeshi App Studio",
+    platformName: "WhatsApp",
+    officialDomain: "whatsapp.com",
+    contentType: "WhatsApp status videos and images",
+    themeColor: "#20C968",
+    icon: "💬",
+    disclaimer: "Status Saver - Video Download is an independent utility tool and is NOT affiliated with, sponsored, authorized, or endorsed by WhatsApp LLC, Meta Platforms, Inc., or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
+    copyrightNotice: "Users must respect copyright laws and content creators' rights. Only save status media with explicit permission from the original creator. We strictly discourage unauthorized reproduction or redistribution of copyrighted content.",
+  },
   default: {
     appName: "Universal Video Downloader",
     shortName: "Video Downloader",
@@ -180,6 +194,18 @@ function getPlatformConfig(slug) {
     key === "comanihubtiktokdownloader"
   ) {
     return PLATFORM_CONFIGS.tiktok;
+  }
+  if (
+    key === "statussaver" ||
+    key === "statusdownloader" ||
+    key === "statusvideo" ||
+    key === "wastatusdownloader" ||
+    key === "statusdl" ||
+    key === "statusvideosaver" ||
+    key === "statusvideosaver" ||
+    key === "comwastatusdownloaderapp"
+  ) {
+    return PLATFORM_CONFIGS.statussaver;
   }
   return PLATFORM_CONFIGS[key] || {
     ...PLATFORM_CONFIGS.default,
