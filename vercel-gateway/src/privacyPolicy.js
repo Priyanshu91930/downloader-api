@@ -137,6 +137,19 @@ const PLATFORM_CONFIGS = {
     disclaimer: "Status Saver - Video Download is an independent utility tool and is NOT affiliated with, sponsored, authorized, or endorsed by WhatsApp LLC, Meta Platforms, Inc., or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
     copyrightNotice: "Users must respect copyright laws and content creators' rights. Only save status media with explicit permission from the original creator. We strictly discourage unauthorized reproduction or redistribution of copyrighted content.",
   },
+  snackvideo: {
+    appName: "Snack Video Downloader – HD",
+    shortName: "Snack Video Downloader",
+    packageName: "com.snackvideodownloader.hd",
+    developerName: "Swadeshi App Studio",
+    platformName: "SnackVideo",
+    officialDomain: "snackvideo.com",
+    contentType: "short-form videos, clips, and media posts",
+    themeColor: "#FF8A00",
+    icon: "🍿",
+    disclaimer: "Snack Video Downloader – HD is an independent third-party utility and is NOT affiliated with, sponsored, authorized, or endorsed by SnackVideo, Kuaishou Technology, or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
+    copyrightNotice: "Users must respect content creators' intellectual property rights. Only download publicly available videos and media for personal, offline, non-commercial use with proper authorization or fair use rights. We strictly discourage and do not condone copyright infringement.",
+  },
   default: {
     appName: "Universal Video Downloader",
     shortName: "Video Downloader",
@@ -206,6 +219,16 @@ function getPlatformConfig(slug) {
     key === "comwastatusdownloaderapp"
   ) {
     return PLATFORM_CONFIGS.statussaver;
+  }
+  if (
+    key === "snack" ||
+    key === "snackvideo" ||
+    key === "snackvideodownloader" ||
+    key === "snackvideodownloaderhd" ||
+    key === "snackdownloader" ||
+    key === "comsnackvideodownloaderhd"
+  ) {
+    return PLATFORM_CONFIGS.snackvideo;
   }
   return PLATFORM_CONFIGS[key] || {
     ...PLATFORM_CONFIGS.default,

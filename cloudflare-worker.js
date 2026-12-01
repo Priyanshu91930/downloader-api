@@ -35,7 +35,10 @@ export default {
       url.pathname === '/kick' ||
       url.pathname === '/status-saver' ||
       url.pathname === '/statussaver' ||
-      url.pathname === '/statusdownloader'
+      url.pathname === '/statusdownloader' ||
+      url.pathname === '/snack-video' ||
+      url.pathname === '/snackvideo' ||
+      url.pathname === '/snack-video-downloader-hd'
     ) {
       return fetch(`${vercelOrigin.replace(/\/+$/, '')}${url.pathname}${url.search}`, {
         method: request.method,
