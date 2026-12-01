@@ -508,6 +508,27 @@ async function download(req, res) {
     normalizedQuery = normalizeInputForDownloader(rawQuery);
   }
 
+  if (/(facebook|aio)/i.test(platform) && /(?:facebook\.com\/share\/|fb\.watch\/)/i.test(normalizedQuery)) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const fbRes = await fetch(normalizedQuery, {
+        redirect: "follow",
+        signal: ctrl.signal,
+        headers: {
+          "User-Agent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+        },
+      });
+      clearTimeout(timer);
+      if (fbRes && fbRes.url && !fbRes.url.includes("/share/")) {
+        const u = new URL(fbRes.url);
+        u.searchParams.delete("rdid");
+        u.searchParams.delete("share_url");
+        normalizedQuery = u.toString();
+      }
+    } catch (_) {}
+  }
+
   const candidates = await buildCandidates(platform, rawQuery, normalizedQuery);
   const totalMs = Number(process.env.DOWNLOAD_TIMEOUT_MS) || 25_000;
   const candidateTimeoutMs = Math.min(totalMs - 500, 24_500);
