@@ -150,6 +150,19 @@ const PLATFORM_CONFIGS = {
     disclaimer: "Snack Video Downloader – HD is an independent third-party utility and is NOT affiliated with, sponsored, authorized, or endorsed by SnackVideo, Kuaishou Technology, or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
     copyrightNotice: "Users must respect content creators' intellectual property rights. Only download publicly available videos and media for personal, offline, non-commercial use with proper authorization or fair use rights. We strictly discourage and do not condone copyright infringement.",
   },
+  facebook: {
+    appName: "Facebook Video Downloader – HD",
+    shortName: "FB Video Downloader",
+    packageName: "com.fbdownloader.videodownloaderhd",
+    developerName: "Swadeshi App Studio",
+    platformName: "Facebook",
+    officialDomain: "facebook.com",
+    contentType: "public videos, reels, and watch clips",
+    themeColor: "#1877F2",
+    icon: "📘",
+    disclaimer: "Facebook Video Downloader – HD is an independent third-party utility and is NOT affiliated with, sponsored, authorized, or endorsed by Facebook, Meta Platforms, Inc., or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
+    copyrightNotice: "Users must respect content creators' intellectual property rights. Only download publicly available videos and reels for personal, offline, non-commercial use with proper authorization or fair use rights. We strictly discourage and do not condone copyright infringement.",
+  },
   default: {
     appName: "Universal Video Downloader",
     shortName: "Video Downloader",
@@ -229,6 +242,18 @@ function getPlatformConfig(slug) {
     key === "comsnackvideodownloaderhd"
   ) {
     return PLATFORM_CONFIGS.snackvideo;
+  }
+  if (
+    key === "fb" ||
+    key === "facebook" ||
+    key === "fbdownloader" ||
+    key === "facebookdownloader" ||
+    key === "facebookvideodownloader" ||
+    key === "facebookvideodownloaderhd" ||
+    key === "comfbdownloader" ||
+    key === "comfbdownloadervideodownloaderhd"
+  ) {
+    return PLATFORM_CONFIGS.facebook;
   }
   return PLATFORM_CONFIGS[key] || {
     ...PLATFORM_CONFIGS.default,

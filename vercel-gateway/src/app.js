@@ -23,7 +23,7 @@ app.get(["/app-ads.txt", "/ads.txt"], (req, res) => {
 
 // 0. Privacy Policy Routes (Google Play Store Compliant)
 // Matches /twitch, /kick, /instagram, /threads, /pinterest, or /privacy/:platform, /privacy-policy/:platform
-const KNOWN_PLATFORM_SLUGS = ["twitch", "kick", "instagram", "threads", "pinterest", "gps-map-camera", "qr-scanner", "x-saver", "x", "twitter", "tiktok", "tiktok-downloader", "com.anihub.tiktokdownloader", "status-saver", "statussaver", "statusdownloader", "snack-video", "snackvideo", "snack-video-downloader-hd", "com.snackvideodownloader.hd", "privacy", "policy"];
+const KNOWN_PLATFORM_SLUGS = ["twitch", "kick", "instagram", "threads", "pinterest", "gps-map-camera", "qr-scanner", "x-saver", "x", "twitter", "tiktok", "tiktok-downloader", "com.anihub.tiktokdownloader", "status-saver", "statussaver", "statusdownloader", "snack-video", "snackvideo", "snack-video-downloader-hd", "com.snackvideodownloader.hd", "facebook", "facebook-video-downloader-hd", "com.fbdownloader.videodownloaderhd", "privacy", "policy"];
 
 app.get(
   [
@@ -31,7 +31,7 @@ app.get(
     "/privacy-policy",
     "/privacy/:platform",
     "/privacy-policy/:platform",
-    "/:platform(twitch|kick|instagram|threads|pinterest|gps-map-camera|gpsmapcamera|gps|qr-scanner|qrscanner|qr|x-saver|xsaver|x|twitter|x-saver-download-twitter-video|tiktok|tiktok-downloader|tiktokvideodownloader|com\\.anihub\\.tiktokdownloader|status-saver|statussaver|statusdownloader|status-video-saver|com\\.wastatusdownloader\\.app|snack-video|snackvideo|snack-video-downloader-hd|snackvideodownloader|com\\.snackvideodownloader\\.hd)",
+    "/:platform(twitch|kick|instagram|threads|pinterest|gps-map-camera|gpsmapcamera|gps|qr-scanner|qrscanner|qr|x-saver|xsaver|x|twitter|x-saver-download-twitter-video|tiktok|tiktok-downloader|tiktokvideodownloader|com\\.anihub\\.tiktokdownloader|status-saver|statussaver|statusdownloader|status-video-saver|com\\.wastatusdownloader\\.app|snack-video|snackvideo|snack-video-downloader-hd|snackvideodownloader|com\\.snackvideodownloader\\.hd|facebook|fb|facebook-video-downloader-hd|facebookvideodownloader|fbdownloader|com\\.fbdownloader\\.videodownloaderhd)",
   ],
   (req, res) => {
     const slug = req.params.platform || req.query.platform || "twitch";
@@ -63,6 +63,7 @@ app.get("/", (req, res) => {
         tiktok: "/tiktok-downloader or /privacy-policy/tiktok-downloader",
         statussaver: "/status-saver or /privacy-policy/status-saver",
         snackvideo: "/snack-video-downloader-hd or /privacy-policy/snack-video-downloader-hd",
+        facebook: "/facebook-video-downloader-hd or /privacy-policy/facebook-video-downloader-hd",
       },
     },
     supported_platforms: Object.keys(PLATFORMS),
