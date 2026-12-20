@@ -163,6 +163,19 @@ const PLATFORM_CONFIGS = {
     disclaimer: "Facebook Video Downloader – HD is an independent third-party utility and is NOT affiliated with, sponsored, authorized, or endorsed by Facebook, Meta Platforms, Inc., or any of their affiliates. All trademarks, service marks, logos, and company names are the property of their respective owners.",
     copyrightNotice: "Users must respect content creators' intellectual property rights. Only download publicly available videos and reels for personal, offline, non-commercial use with proper authorization or fair use rights. We strictly discourage and do not condone copyright infringement.",
   },
+  admobdashboard: {
+    appName: "AdMob Dashboard",
+    shortName: "AdMob Dashboard",
+    packageName: "com.anihub.admobdashboard",
+    developerName: "Swadeshi App Studio",
+    platformName: "Google AdMob",
+    officialDomain: "admob.google.com",
+    contentType: "AdMob earnings, impressions, eCPM, and mediation analytics",
+    themeColor: "#1A73E8",
+    icon: "📊",
+    disclaimer: "AdMob Dashboard is an independent analytics client developed by Swadeshi App Studio and is NOT affiliated with, sponsored, authorized, or endorsed by Google LLC or Google AdMob. All Google and AdMob trademarks belong to Google LLC. Your Google OAuth tokens and AdMob reporting data are fetched directly from official Google APIs and stored locally on your device.",
+    copyrightNotice: "All analytics reports, exported CSVs, and dashboard configurations belong exclusively to the user. We do not collect, sell, or store your AdMob revenue data on external servers.",
+  },
   default: {
     appName: "Universal Video Downloader",
     shortName: "Video Downloader",
@@ -254,6 +267,13 @@ function getPlatformConfig(slug) {
     key === "comfbdownloadervideodownloaderhd"
   ) {
     return PLATFORM_CONFIGS.facebook;
+  }
+  if (
+    key === "admob" ||
+    key === "admobdashboard" ||
+    key === "comanihubadmobdashboard"
+  ) {
+    return PLATFORM_CONFIGS.admobdashboard;
   }
   return PLATFORM_CONFIGS[key] || {
     ...PLATFORM_CONFIGS.default,

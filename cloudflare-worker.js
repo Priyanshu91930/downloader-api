@@ -41,7 +41,9 @@ export default {
       url.pathname === '/snack-video-downloader-hd' ||
       url.pathname === '/facebook' ||
       url.pathname === '/facebook-video-downloader-hd' ||
-      url.pathname === '/fb-downloader'
+      url.pathname === '/fb-downloader' ||
+      url.pathname === '/admob-dashboard' ||
+      url.pathname === '/admobdashboard'
     ) {
       return fetch(`${vercelOrigin.replace(/\/+$/, '')}${url.pathname}${url.search}`, {
         method: request.method,
