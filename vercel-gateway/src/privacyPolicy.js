@@ -275,6 +275,16 @@ function getPlatformConfig(slug) {
   ) {
     return PLATFORM_CONFIGS.admobdashboard;
   }
+  if (
+    key === "insta" ||
+    key === "instagram" ||
+    key === "instadownloader" ||
+    key === "instagramdownloader" ||
+    key === "instaadownloader" ||
+    key === "cominstaadownloaderapp"
+  ) {
+    return PLATFORM_CONFIGS.instagram;
+  }
   return PLATFORM_CONFIGS[key] || {
     ...PLATFORM_CONFIGS.default,
     appName: `${slug.charAt(0).toUpperCase() + slug.slice(1)} Downloader`,

@@ -31,6 +31,7 @@ export default {
       url.pathname === '/pinterest' ||
       url.pathname === '/threads' ||
       url.pathname === '/instagram' ||
+      url.pathname === '/instadownloader' ||
       url.pathname === '/twitch' ||
       url.pathname === '/kick' ||
       url.pathname === '/status-saver' ||
